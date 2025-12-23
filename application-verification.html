@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Verification - AP Seva Portal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AP Seva Portal</h1>
+            <p>Application Verification</p>
+        </header>
+        <main>
+            <div style="margin-bottom: 20px;">
+                <a href="officer-dashboard.html" class="btn btn-secondary">← Back to Dashboard</a>
+            </div>
+
+            <div id="applicationDetails">
+                <!-- Application details will be loaded here -->
+            </div>
+
+            <div id="documentsSection" style="margin-top: 30px;">
+                <!-- Documents will be loaded here -->
+            </div>
+
+            <div id="alertsSection" style="margin-top: 30px;">
+                <!-- Alerts will be shown here -->
+            </div>
+
+            <div class="decision-buttons" id="decisionButtons">
+                <button onclick="makeDecision('approved')" class="btn btn-success">Approve</button>
+                <button onclick="makeDecision('rejected')" class="btn btn-danger">Reject</button>
+                <button onclick="makeDecision('resubmission')" class="btn btn-warning">Request Resubmission</button>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const appId = urlParams.get('appId');
+
+        // Check if user is logged in
+        if (!AppStorage.getCurrentUser()) {
+            window.location.href = 'officer-login.html';
+        }
+
+        if (!appId) {
+            window.location.href = 'officer-dashboard.html';
+        }
+
+        function loadApplication() {
+            const application = AppStorage.getApplication(appId);
+            
+            if (!application) {
+                window.location.href = 'officer-dashboard.html';
+                return;
+            }
+
+            const serviceTypeNames = {
+                'birth-certificate': 'Birth Certificate',
+                'income-certificate': 'Income Certificate',
+                'caste-certificate': 'Caste Certificate',
+                'domicile-certificate': 'Domicile Certificate',
+                'ration-card': 'Ration Card',
+                'pension': 'Pension Application'
+            };
+
+            // Display application details
+            const detailsHtml = `
+                <div class="card">
+                    <h3>Application Details</h3>
+                    <p><strong>Service Type:</strong> ${serviceTypeNames[application.serviceType] || application.serviceType}</p>
+                    <p><strong>Applicant Name:</strong> ${application.fullName}</p>
+                    <p><strong>Father's Name:</strong> ${application.fatherName}</p>
+                    <p><strong>Mother's Name:</strong> ${application.motherName}</p>
+                    <p><strong>Date of Birth:</strong> ${application.dateOfBirth}</p>
+                    <p><strong>Address:</strong> ${application.address}</p>
+                    <p><strong>Phone Number:</strong> ${application.phoneNumber}</p>
+                    <p><strong>Email:</strong> ${application.email || 'N/A'}</p>
+                    <p><strong>Submitted:</strong> ${new Date(application.createdAt).toLocaleString()}</p>
+                </div>
+            `;
+            document.getElementById('applicationDetails').innerHTML = detailsHtml;
+
+            // Display documents with AI summaries
+            const documents = application.processedDocuments || application.documents || [];
+            let documentsHtml = '<h3 style="color: var(--primary-color); margin-bottom: 20px;">Uploaded Documents & AI Analysis</h3>';
+
+            if (documents.length === 0) {
+                documentsHtml += '<p style="color: var(--text-secondary);">No documents uploaded.</p>';
+            } else {
+                documents.forEach((doc, index) => {
+                    documentsHtml += `
+                        <div class="document-section">
+                            <h4>Document ${index + 1}: ${doc.detectedType || doc.name || 'Unknown Document'}</h4>
+                            
+                            ${doc.aiSummary ? `
+                                <div class="ai-summary">
+                                    <strong>AI Summary:</strong>
+                                    <p>${doc.aiSummary}</p>
+                                    ${doc.confidenceScore ? `
+                                        <div class="confidence-score">
+                                            Confidence Score: ${doc.confidenceScore}%
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            ` : '<p style="color: var(--text-secondary);">Processing...</p>'}
+                            
+                            ${doc.extractedFields ? `
+                                <div style="margin-top: 15px;">
+                                    <strong>Extracted Fields:</strong>
+                                    <ul style="margin-top: 10px; padding-left: 20px;">
+                                        ${Object.entries(doc.extractedFields).map(([key, value]) => 
+                                            `<li><strong>${key}:</strong> ${value}</li>`
+                                        ).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+                            
+                            ${doc.alerts && doc.alerts.length > 0 ? `
+                                <div class="alert alert-warning" style="margin-top: 15px;">
+                                    <strong>Alerts:</strong>
+                                    <ul style="margin-top: 5px; padding-left: 20px;">
+                                        ${doc.alerts.map(alert => `<li>${alert}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('documentsSection').innerHTML = documentsHtml;
+
+            // Display validation alerts
+            const alertsHtml = [];
+            if (application.missingFields && application.missingFields.length > 0) {
+                alertsHtml.push(`
+                    <div class="alert alert-warning">
+                        <strong>Missing Information:</strong>
+                        <ul style="margin-top: 5px; padding-left: 20px;">
+                            ${application.missingFields.map(field => `<li>${field}</li>`).join('')}
+                        </ul>
+                    </div>
+                `);
+            }
+
+            if (application.aiStatus === 'flagged') {
+                alertsHtml.push(`
+                    <div class="alert alert-danger">
+                        <strong>⚠️ Flagged for Review:</strong> This application has been flagged by the AI system due to inconsistencies or missing information. Please review carefully.
+                    </div>
+                `);
+            } else if (application.aiStatus === 'verified') {
+                alertsHtml.push(`
+                    <div class="alert alert-info">
+                        <strong>✓ Verified:</strong> AI verification completed successfully. All documents appear to be authentic.
+                    </div>
+                `);
+            }
+
+            if (alertsHtml.length > 0) {
+                document.getElementById('alertsSection').innerHTML = alertsHtml.join('');
+            } else {
+                document.getElementById('alertsSection').innerHTML = '';
+            }
+        }
+
+        function makeDecision(decision) {
+            if (!confirm(`Are you sure you want to ${decision} this application?`)) {
+                return;
+            }
+
+            AppStorage.updateApplication(appId, {
+                status: decision,
+                decisionDate: new Date().toISOString(),
+                decidedBy: AppStorage.getCurrentUser()
+            });
+
+            window.location.href = `decision-confirmation.html?appId=${appId}&decision=${decision}`;
+        }
+
+        // Load application on page load
+        loadApplication();
+    </script>
+</body>
+</html>
+
+
+

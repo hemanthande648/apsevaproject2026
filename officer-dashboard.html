@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officer Dashboard - AP Seva Portal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AP Seva Portal</h1>
+            <p>Officer Dashboard</p>
+        </header>
+        <main>
+            <div class="dashboard-header">
+                <h2 style="color: var(--primary-color);">Applications Received</h2>
+                <div>
+                    <span style="margin-right: 15px; color: var(--text-secondary);">
+                        Logged in as: <strong id="currentUser"></strong>
+                    </span>
+                    <button onclick="logout()" class="btn logout-btn">Logout</button>
+                </div>
+            </div>
+
+            <div id="applicationsList" class="application-list">
+                <!-- Applications will be loaded here -->
+            </div>
+
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <h3>No Applications Yet</h3>
+                <p>Applications submitted through the portal will appear here.</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Check if user is logged in
+        const currentUser = AppStorage.getCurrentUser();
+        if (!currentUser) {
+            window.location.href = 'officer-login.html';
+        } else {
+            document.getElementById('currentUser').textContent = currentUser;
+        }
+
+        function logout() {
+            AppStorage.logout();
+            window.location.href = 'officer-login.html';
+        }
+
+        function loadApplications() {
+            const applications = AppStorage.getApplications();
+            const applicationsList = document.getElementById('applicationsList');
+            const emptyState = document.getElementById('emptyState');
+
+            if (applications.length === 0) {
+                applicationsList.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            applicationsList.style.display = 'grid';
+            emptyState.style.display = 'none';
+            applicationsList.innerHTML = '';
+
+            // Sort by creation date (newest first)
+            applications.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            applications.forEach(app => {
+                const card = document.createElement('div');
+                card.className = 'application-card';
+                card.onclick = () => {
+                    window.location.href = `application-verification.html?appId=${app.id}`;
+                };
+
+                const serviceTypeNames = {
+                    'birth-certificate': 'Birth Certificate',
+                    'income-certificate': 'Income Certificate',
+                    'caste-certificate': 'Caste Certificate',
+                    'domicile-certificate': 'Domicile Certificate',
+                    'ration-card': 'Ration Card',
+                    'pension': 'Pension Application'
+                };
+
+                const aiStatus = app.aiStatus || 'processing';
+                const statusClass = aiStatus === 'verified' ? 'status-verified' : 
+                                  aiStatus === 'flagged' ? 'status-flagged' : 
+                                  'status-processing';
+                const statusText = aiStatus === 'verified' ? 'Verified' : 
+                                 aiStatus === 'flagged' ? 'Flagged' : 
+                                 'Processing';
+
+                card.innerHTML = `
+                    <h3>${serviceTypeNames[app.serviceType] || app.serviceType}</h3>
+                    <p><strong>Applicant:</strong> ${app.fullName}</p>
+                    <p><strong>Phone:</strong> ${app.phoneNumber}</p>
+                    <p><strong>Submitted:</strong> ${new Date(app.createdAt).toLocaleString()}</p>
+                    <div class="application-info">
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                        <span style="color: var(--text-secondary);">${app.documents?.length || 0} document(s)</span>
+                    </div>
+                `;
+
+                applicationsList.appendChild(card);
+            });
+        }
+
+        // Load applications on page load
+        loadApplications();
+
+        // Refresh every 5 seconds to catch new applications
+        setInterval(loadApplications, 5000);
+    </script>
+</body>
+</html>
+
+
+

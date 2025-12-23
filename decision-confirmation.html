@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decision Confirmation - AP Seva Portal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AP Seva Portal</h1>
+            <p>Decision Confirmation</p>
+        </header>
+        <main>
+            <div class="confirmation-message">
+                <div class="confirmation-icon">✓</div>
+                <h2 id="confirmationTitle">Decision Recorded</h2>
+                <p id="confirmationMessage" style="color: var(--text-secondary); font-size: 1.1em; margin-bottom: 30px;"></p>
+                
+                <div id="applicationSummary" class="card" style="max-width: 600px; margin: 0 auto 30px;">
+                    <!-- Application summary will be shown here -->
+                </div>
+
+                <div class="button-group">
+                    <a href="officer-dashboard.html" class="btn btn-primary">Back to Dashboard</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const appId = urlParams.get('appId');
+        const decision = urlParams.get('decision');
+
+        if (!appId || !decision) {
+            window.location.href = 'officer-dashboard.html';
+            exit;
+        }
+
+        const application = AppStorage.getApplication(appId);
+        if (!application) {
+            window.location.href = 'officer-dashboard.html';
+            exit;
+        }
+
+        const decisionMessages = {
+            'approved': {
+                title: 'Application Approved ✓',
+                message: 'The application has been successfully approved.',
+                color: 'var(--success-color)'
+            },
+            'rejected': {
+                title: 'Application Rejected',
+                message: 'The application has been rejected.',
+                color: 'var(--danger-color)'
+            },
+            'resubmission': {
+                title: 'Resubmission Requested',
+                message: 'The applicant has been requested to resubmit the application with additional information.',
+                color: 'var(--warning-color)'
+            }
+        };
+
+        const decisionInfo = decisionMessages[decision] || decisionMessages['approved'];
+
+        document.getElementById('confirmationTitle').textContent = decisionInfo.title;
+        document.getElementById('confirmationTitle').style.color = decisionInfo.color;
+        document.getElementById('confirmationMessage').textContent = decisionInfo.message;
+
+        const serviceTypeNames = {
+            'birth-certificate': 'Birth Certificate',
+            'income-certificate': 'Income Certificate',
+            'caste-certificate': 'Caste Certificate',
+            'domicile-certificate': 'Domicile Certificate',
+            'ration-card': 'Ration Card',
+            'pension': 'Pension Application'
+        };
+
+        document.getElementById('applicationSummary').innerHTML = `
+            <h3 style="color: var(--primary-color); margin-bottom: 15px;">Application Summary</h3>
+            <p><strong>Service:</strong> ${serviceTypeNames[application.serviceType] || application.serviceType}</p>
+            <p><strong>Applicant:</strong> ${application.fullName}</p>
+            <p><strong>Decision:</strong> <span style="color: ${decisionInfo.color}; font-weight: bold;">${decision.toUpperCase()}</span></p>
+            <p><strong>Decided By:</strong> ${application.decidedBy || 'Officer'}</p>
+            <p><strong>Date:</strong> ${new Date(application.decisionDate || Date.now()).toLocaleString()}</p>
+        `;
+    </script>
+</body>
+</html>
+
+
+

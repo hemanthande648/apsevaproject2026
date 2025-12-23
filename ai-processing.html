@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Processing - AP Seva Portal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AP Seva Portal</h1>
+            <p>AI Verification Engine</p>
+        </header>
+        <main>
+            <h2 style="color: var(--primary-color); margin-bottom: 30px; text-align: center;">Processing Your Application</h2>
+            
+            <div class="processing-steps" id="processingSteps">
+                <div class="processing-step">
+                    <div class="step-icon" id="step1">1</div>
+                    <div class="step-content">
+                        <h4>Document Detection</h4>
+                        <p>Identifying document types...</p>
+                    </div>
+                </div>
+
+                <div class="processing-step">
+                    <div class="step-icon" id="step2">2</div>
+                    <div class="step-content">
+                        <h4>Text Extraction (OCR)</h4>
+                        <p>Extracting text from documents...</p>
+                    </div>
+                </div>
+
+                <div class="processing-step">
+                    <div class="step-icon" id="step3">3</div>
+                    <div class="step-content">
+                        <h4>Field Extraction (NLP)</h4>
+                        <p>Extracting required fields using NLP...</p>
+                    </div>
+                </div>
+
+                <div class="processing-step">
+                    <div class="step-icon" id="step4">4</div>
+                    <div class="step-content">
+                        <h4>AI Summary Generation</h4>
+                        <p>Generating AI summaries for each document...</p>
+                    </div>
+                </div>
+
+                <div class="processing-step">
+                    <div class="step-icon" id="step5">5</div>
+                    <div class="step-content">
+                        <h4>Validation & Verification</h4>
+                        <p>Validating extracted fields and checking for inconsistencies...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 40px;">
+                <div id="statusMessage" style="color: var(--text-secondary); font-size: 1.1em;"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const appId = urlParams.get('appId');
+
+        if (!appId) {
+            window.location.href = 'application-intake.html';
+            exit;
+        }
+
+        let currentStep = 0;
+        const steps = ['step1', 'step2', 'step3', 'step4', 'step5'];
+        const stepMessages = [
+            'Detecting document types...',
+            'Extracting text using OCR...',
+            'Extracting fields using NLP...',
+            'Generating AI summaries...',
+            'Validating and verifying data...'
+        ];
+
+        function processStep(stepIndex) {
+            if (stepIndex >= steps.length) {
+                // All steps completed
+                document.getElementById('statusMessage').innerHTML = 
+                    '<div class="alert alert-info"><strong>Processing Complete!</strong> Redirecting to officer dashboard...</div>';
+                
+                // Trigger AI processing
+                AIProcessor.processApplication(appId);
+                
+                // Redirect after delay
+                setTimeout(() => {
+                    window.location.href = 'officer-login.html';
+                }, 2000);
+                return;
+            }
+
+            const stepElement = document.getElementById(steps[stepIndex]);
+            stepElement.classList.add('processing');
+            
+            const stepContent = stepElement.nextElementSibling;
+            stepContent.querySelector('p').textContent = stepMessages[stepIndex] + ' ✓';
+
+            setTimeout(() => {
+                stepElement.classList.remove('processing');
+                stepElement.classList.add('completed');
+                stepElement.textContent = '✓';
+                
+                currentStep++;
+                processStep(currentStep);
+            }, 1500);
+        }
+
+        // Start processing
+        setTimeout(() => {
+            processStep(0);
+        }, 500);
+    </script>
+</body>
+</html>
+
+
+

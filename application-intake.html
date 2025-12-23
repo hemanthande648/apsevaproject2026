@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for Service - AP Seva Portal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AP Seva Portal</h1>
+            <p>Service Application Form</p>
+        </header>
+        <main>
+            <h2 style="color: var(--primary-color); margin-bottom: 30px;">Apply for Government Service</h2>
+            
+            <form id="applicationForm">
+                <div class="form-group">
+                    <label for="serviceType">Select Service Type *</label>
+                    <select id="serviceType" required>
+                        <option value="">-- Select a Service --</option>
+                        <option value="birth-certificate">Birth Certificate</option>
+                        <option value="income-certificate">Income Certificate</option>
+                        <option value="caste-certificate">Caste Certificate</option>
+                        <option value="domicile-certificate">Domicile Certificate</option>
+                        <option value="ration-card">Ration Card</option>
+                        <option value="pension">Pension Application</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="fullName">Full Name *</label>
+                    <input type="text" id="fullName" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="fatherName">Father's Name *</label>
+                    <input type="text" id="fatherName" required placeholder="Enter father's name">
+                </div>
+
+                <div class="form-group">
+                    <label for="motherName">Mother's Name *</label>
+                    <input type="text" id="motherName" required placeholder="Enter mother's name">
+                </div>
+
+                <div class="form-group">
+                    <label for="dateOfBirth">Date of Birth *</label>
+                    <input type="date" id="dateOfBirth" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Address *</label>
+                    <textarea id="address" required placeholder="Enter your complete address"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="phoneNumber">Phone Number *</label>
+                    <input type="tel" id="phoneNumber" required placeholder="Enter 10-digit phone number" pattern="[0-9]{10}">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email address">
+                </div>
+
+                <div class="form-group">
+                    <label>Upload Required Documents *</label>
+                    <div class="file-upload">
+                        <label for="documents" class="file-upload-label">
+                            <input type="file" id="documents" multiple accept=".pdf,.jpg,.jpeg,.png" required>
+                            <div>
+                                <strong>Click to upload documents</strong><br>
+                                <span style="color: var(--text-secondary);">PDF, JPG, PNG (Max 5MB each)</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="file-list"></div>
+                </div>
+
+                <div class="button-group" style="margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary">Submit Application</button>
+                    <a href="index.html" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        document.getElementById('applicationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = {
+                serviceType: document.getElementById('serviceType').value,
+                fullName: document.getElementById('fullName').value,
+                fatherName: document.getElementById('fatherName').value,
+                motherName: document.getElementById('motherName').value,
+                dateOfBirth: document.getElementById('dateOfBirth').value,
+                address: document.getElementById('address').value,
+                phoneNumber: document.getElementById('phoneNumber').value,
+                email: document.getElementById('email').value,
+                documents: Array.from(document.getElementById('documents').files).map(file => ({
+                    name: file.name,
+                    size: file.size,
+                    type: file.type
+                }))
+            };
+
+            // Save application
+            const application = AppStorage.saveApplication(formData);
+            
+            // Redirect to AI processing page
+            window.location.href = `ai-processing.html?appId=${application.id}`;
+        });
+    </script>
+</body>
+</html>
+
+
+

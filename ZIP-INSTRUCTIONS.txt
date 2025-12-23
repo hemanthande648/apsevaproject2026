@@ -1,0 +1,45 @@
+========================================
+  AP Seva Portal - Create Zip File
+========================================
+
+QUICK START:
+------------
+Double-click: create-full-project-zip.bat
+
+Or run PowerShell:
+  .\create-full-project-zip.ps1
+
+WHAT'S INCLUDED:
+----------------
+✓ All source code (Python, React, JSX, CSS)
+✓ Configuration files (JSON, YAML, config files)
+✓ Documentation (MD, TXT files)
+✓ Deployment configs (Vercel, Railway, Render, Docker)
+✓ Start scripts (BAT, PS1, SH files)
+✓ Package files (package.json, requirements.txt)
+
+WHAT'S EXCLUDED:
+----------------
+✗ node_modules/ (reinstall with: npm install)
+✗ venv/ (recreate with: python -m venv venv)
+✗ __pycache__/ (auto-generated)
+✗ .git/ (version control)
+✗ dist/ and build/ (can be rebuilt)
+✗ .env files (sensitive data)
+✗ Uploaded files in uploads/ (user data)
+✗ Log files
+
+FILE LOCATION:
+--------------
+The zip file will be created in the project root folder:
+  AP-Seva-Portal-Complete-YYYY-MM-DD-HHMMSS.zip
+
+AFTER DOWNLOADING:
+-----------------
+1. Extract the zip file
+2. Backend: cd backend && pip install -r requirements.txt
+3. Frontend: cd frontend && npm install
+4. Run: .\start-all.bat
+
+For more details, see: DOWNLOAD-PROJECT.md
+
